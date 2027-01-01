@@ -37,16 +37,22 @@ async function cloudPush(){
   while(cloud.dirty){cloud.dirty=false;try{await cloud.doc.set({json:JSON.stringify(ME),ts:ME.ts||Date.now()})}catch(e){cloud.state='error';cloudLabel();setTimeout(cloudInit,10000);break}}
   cloud.busy=false;
 }
-function gift(){if(ME.gift150k)return;ME.gift150k=1;ME.coins=(ME.coins||0)+150000;save('br-save',ME);wallet();toast('🎁 +150 000 pièces !')}
+async function redeem(code){
+  const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code.trim().toUpperCase()));
+  if([...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('')!=='612e6100122a6b91cc08063960809b6bc9e1bac120c7186b8cf77da5e8c902c4')return toast('❌ Code invalide');
+  if(cloud.state==='loading')return toast('⏳ Chargement de ta sauvegarde…');
+  if(ME.gift150k)return toast('Code déjà utilisé');
+  ME.gift150k=1;ME.coins=(ME.coins||0)+150000;save('br-save',ME);wallet();toast('🎁 +150 000 pièces !')
+}
 function adopt(data){for(const k of Object.keys(ME))delete ME[k];Object.assign(ME,DEF(),data);normalize();try{localStorage.setItem('br-save',JSON.stringify(ME))}catch(e){}}
 async function cloudInit(){
-  if(!window.claude?.use){cloud.state='local';cloudLabel();gift();return}
+  if(!window.claude?.use){cloud.state='local';cloudLabel();return}
   try{const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const id=db&&user?await user.id():null;
-    if(!id){cloud.state='local';cloudLabel();gift();return}
+    if(!id){cloud.state='local';cloudLabel();return}
     cloud.doc=db.doc('data/users/'+id+'/save');const snap=await cloud.doc.get();
     if(snap.exists){const d=snap.data();if(bootFresh||d.ts>bootTs){adopt(JSON.parse(d.json));if(!S)toMenu()}}
     else if(snap.metadata?.fromCache)throw new Error('cache');
-    cloud.state='ok';cloudLabel();delete ME.fresh;save('br-save',ME);gift();
+    cloud.state='ok';cloudLabel();delete ME.fresh;save('br-save',ME);
   }catch(e){cloud.state='error';cloudLabel();setTimeout(cloudInit,10000)}
 }
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -584,5 +590,6 @@ $('play').onclick=()=>{if(cloud.state==='loading'&&performance.now()<9000){toast
 $('again').onclick=()=>{if(S.won&&!S.endless){if(ME.stage<4)ME.stage++;else if(ME.lvl<WORLDS.length-1){ME.lvl++;ME.stage=0}save('br-save',ME)}unlock();safe();newGame()};$('upg').onclick=openShop;$('back').onclick=$('home').onclick=toMenu;
 $('resume').onclick=()=>{$('pause').classList.remove('on');S.state='play'};$('quit').onclick=()=>{$('pause').classList.remove('on');finish(false)};
 let last=0;function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000||0);last=now;if(!S){menuScene(now/1000);return}if(S.state==='play'||S.state==='dying'||S.state==='winning')update(dt);draw()}
+$('codebtn').onclick=()=>{const b=$('codebox');b.hidden=!b.hidden};$('codeok').onclick=()=>{redeem($('codein').value);$('codein').value='';$('codebox').hidden=true};
 worldUI();requestAnimationFrame(loop);cloudLabel();cloudInit();
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

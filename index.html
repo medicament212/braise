@@ -42,11 +42,13 @@ h2{font-size:28px;font-weight:900;margin:6px 0 10px;text-align:center}
 .rar{display:flex;gap:5px;width:100%;max-width:360px;flex-shrink:0;margin-bottom:6px}.rar button{flex:1;border:2px solid;border-radius:10px;background:#0006;font-weight:900;font-size:11px;padding:8px 2px}.rar .on{background:#ffffff33}.rar .none{opacity:.3}
 .card.tal{margin-left:24px;max-width:336px;padding:8px}.card.tal .ic{font-size:24px;width:32px}
 #sync{font-size:11px;font-weight:800;opacity:.85;margin-top:3px;text-shadow:0 1px 3px #000}
+#codebtn,#codeok{font:800 11px system-ui;color:#fff;background:#0008;border:1px solid #fff5;border-radius:10px;padding:5px 10px;margin-top:4px;pointer-events:auto}
+#codebox{pointer-events:auto;position:relative;z-index:5}#codein{font:800 16px system-ui;width:130px;padding:4px 8px;margin-right:4px;border-radius:10px;border:0;text-align:center;-webkit-user-select:text;user-select:text}
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="screen on" id="menu">
 <div class="top"><div class="profile"><canvas id="avatar" width="96" height="96"></canvas><div><b id="hName"></b><span id="hRank"></span></div></div><div class="coins">🪙 <span class="wallet">0</span></div></div>
-<h1>BRAISE</h1><p class="tag">LA NUIT DES MONSTRES</p><p id="sync"></p>
+<h1>BRAISE</h1><p class="tag">LA NUIT DES MONSTRES</p><p id="sync"></p><button id="codebtn">🎁 Code</button><div id="codebox" hidden><input id="codein" placeholder="Code" autocomplete="off" autocapitalize="characters" maxlength="12"><button id="codeok">OK</button></div>
 <button class="side" id="diff"></button>
 <button class="side" id="dChest">🎁<small>Coffre</small></button>
 <div style="flex:1"></div>
