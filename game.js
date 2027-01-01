@@ -37,15 +37,16 @@ async function cloudPush(){
   while(cloud.dirty){cloud.dirty=false;try{await cloud.doc.set({json:JSON.stringify(ME),ts:ME.ts||Date.now()})}catch(e){cloud.state='error';cloudLabel();setTimeout(cloudInit,10000);break}}
   cloud.busy=false;
 }
+function gift(){if(ME.gift150k)return;ME.gift150k=1;ME.coins=(ME.coins||0)+150000;save('br-save',ME);wallet();toast('🎁 +150 000 pièces !')}
 function adopt(data){for(const k of Object.keys(ME))delete ME[k];Object.assign(ME,DEF(),data);normalize();try{localStorage.setItem('br-save',JSON.stringify(ME))}catch(e){}}
 async function cloudInit(){
-  if(!window.claude?.use){cloud.state='local';cloudLabel();return}
+  if(!window.claude?.use){cloud.state='local';cloudLabel();gift();return}
   try{const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const id=db&&user?await user.id():null;
-    if(!id){cloud.state='local';cloudLabel();return}
+    if(!id){cloud.state='local';cloudLabel();gift();return}
     cloud.doc=db.doc('data/users/'+id+'/save');const snap=await cloud.doc.get();
     if(snap.exists){const d=snap.data();if(bootFresh||d.ts>bootTs){adopt(JSON.parse(d.json));if(!S)toMenu()}}
     else if(snap.metadata?.fromCache)throw new Error('cache');
-    cloud.state='ok';cloudLabel();delete ME.fresh;save('br-save',ME);
+    cloud.state='ok';cloudLabel();delete ME.fresh;save('br-save',ME);gift();
   }catch(e){cloud.state='error';cloudLabel();setTimeout(cloudInit,10000)}
 }
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],clamp=(v,a,b)=>v<a?a:v>b?b:v;
