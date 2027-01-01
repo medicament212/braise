@@ -23,9 +23,12 @@ async function start(){
     const dir=bat.slice(0,bat.lastIndexOf('/')+1),files=[];
     for(const[n,c]of Object.entries(all))if(n.startsWith(dir)&&!n.endsWith('/'))files.push({path:'GAME/'+n.slice(dir.length).toUpperCase(),contents:c});
     const conf={dosboxConf:`[sdl]\nautolock=false\n[cpu]\ncore=auto\ncycles=12000\n[mixer]\nrate=22050\n[sblaster]\nsbtype=sb16\noplrate=22050\n[autoexec]\nmount c .\nc:\ncd GAME\n${bat.slice(dir.length).replace(/\.\w+$/,'').toUpperCase()}\n`,jsdosConf:{version:'8'}};
-    const saved=await dbGet('save');
+    // les fichiers créés ou modifiés par le jeu remplacent ceux du zip
+    const saved=(await dbGet('files'))||{};
+    orig=new Map(files.map(f=>[f.path,f.contents.slice()]));kept={...saved};
+    for(const[path,contents]of Object.entries(saved)){const f=files.find(x=>x.path===path);if(f)f.contents=contents;else files.push({path,contents})}
     emulators.pathPrefix='';
-    ci=await emulators.dosboxDirect(saved?[conf,...files,saved]:[conf,...files]);
+    ci=await emulators.dosboxDirect([conf,...files]);
     window.ci=ci;
     const ev=ci.events();
     ev.onFrameSize((w,h)=>{cv.width=w;cv.height=h});
@@ -37,10 +40,20 @@ async function start(){
     ev.onSoundPush(s=>{if(!ac||ac.state!=='running'||!rate)return;const b=ac.createBuffer(1,s.length,rate);b.getChannelData(0).set(s);const n=ac.createBufferSource();n.buffer=b;n.connect(ac.destination);
       if(next<ac.currentTime||next>ac.currentTime+.3)next=ac.currentTime+.05;n.start(next);next+=b.duration});
     $('start').hidden=true;
-    setInterval(save,15000);
+    setInterval(save,5000);
   }catch(e){console.error(e);$('info').textContent='Impossible de lancer le jeu : '+(e.message||e);$('pick').hidden=false}
 }
-async function save(){if(!ci)return;try{const s=await ci.persist();if(s&&s.length)dbSet('save',s)}catch(e){}}
+let orig=new Map(),kept={},saving=false;
+const same=(a,b)=>a&&b&&a.length===b.length&&a.every((v,i)=>v===b[i]);
+async function save(){if(!ci||saving)return;saving=true;
+  try{const root=await ci.fsTree(),list=[];
+    const walk=(n,p)=>{if(n.nodes)for(const c of n.nodes)walk(c,p?p+'/'+c.name:c.name);else list.push(p)};
+    walk(root,'');let changed=false;
+    for(const raw of list){const path=raw.slice(raw.indexOf('GAME/'));if(!raw.includes('GAME/'))continue;
+      const data=await ci.fsReadFile(path),before=kept[path]||orig.get(path);
+      if(!same(data,before)){kept[path]=data.slice();changed=true}}
+    if(changed)await dbSet('files',kept);
+  }catch(e){console.warn(e)}saving=false}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();ac&&ac.suspend()}else ac&&ac.resume()});
 
 // boutons tactiles (codes clavier de l'émulateur)
