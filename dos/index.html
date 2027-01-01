@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Lecteur DOS</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+html,body{height:100%;overflow:hidden;background:#000;color:#fff;font-family:system-ui}
+#wrap{position:fixed;left:0;top:0;transform-origin:0 0}
+canvas{position:absolute;left:50%;top:0;transform:translateX(-50%);height:100%;aspect-ratio:4/3;image-rendering:pixelated}
+.k{position:absolute;border-radius:14px;background:#fff2;border:2px solid #fff6;display:flex;align-items:center;justify-content:center;font:800 13px system-ui}
+.k.on{background:#fff7}
+#start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#0b0820;text-align:center;padding:16px;z-index:3}
+#start button,#start label{font:800 15px system-ui;color:#fff;background:#e0621c;border:0;border-radius:12px;padding:11px 20px;touch-action:manipulation}
+#kb{position:absolute;left:8%;right:8%;top:38px;display:grid;grid-template-columns:repeat(10,1fr);gap:4px;z-index:2}
+#kb .k{position:static;height:34px;background:#222d}
+[hidden]{display:none!important}
+</style></head><body><div id="wrap">
+<canvas id="cv" width="320" height="200"></canvas><div id="pad"></div><div id="kb" hidden></div>
+<div id="start"><h2>Lecteur DOS</h2><p id="info">Choisis ton fichier .zip du jeu (il reste sur ton téléphone).</p>
+<label id="pick">📂 Choisir le .zip<input id="file" type="file" accept=".zip" hidden></label><button id="play" hidden>▶ Jouer</button></div>
+</div>
+<script src="fflate.js"></script><script src="emulators.js"></script><script src="player.js"></script></body></html>
